@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Timetable{% endblock %}{% block heading %}Your weekly rhythm{% endblock %}
+{% block content %}<div class="page-intro"><p>Keep lectures, study blocks and personal activities visible in one weekly timetable.</p></div>
+<div class="two-col">
+<section class="panel form-panel"><div class="eyebrow">BUILD YOUR ROUTINE</div><h2>Add schedule item</h2><form method="post" class="task-form">
+<label>Activity title<input name="title" placeholder="e.g. Data Structures lecture" required></label>
+<label>Day<select name="day">{% for day in days %}<option>{{ day }}</option>{% endfor %}</select></label>
+<div class="form-row"><label>Start<input type="time" name="start_time" required></label><label>End<input type="time" name="end_time" required></label></div>
+<label>Category<select name="category"><option>Class</option><option>Study</option><option>Personal</option><option>Break</option></select></label>
+<button class="button button-gold">＋ Add to timetable</button></form></section>
+<section class="panel"><div class="eyebrow">PLAN YOUR WEEK</div><h2>Weekly timetable</h2>{% for day in days %}<div class="day-block"><h3>{{ day }}</h3>{% set day_items = items|selectattr('day','equalto',day)|list %}{% if day_items %}{% for item in day_items %}<div class="schedule-item"><span class="time">{{ item.start_time }}–{{ item.end_time }}</span><div><b>{{ item.title }}</b><small>{{ item.category }}</small></div><form method="post" action="{{ url_for('delete_schedule', item_id=item.id) }}"><button class="delete-btn">×</button></form></div>{% endfor %}{% else %}<p class="muted small-space">No activities added.</p>{% endif %}</div>{% endfor %}</section></div>{% endblock %}

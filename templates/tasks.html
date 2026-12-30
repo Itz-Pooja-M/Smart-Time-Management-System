@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}My Tasks{% endblock %}{% block heading %}Tasks & priorities{% endblock %}
+{% block content %}
+<div class="page-intro"><p>Capture what needs to get done. Choose a priority, set a deadline, and take it one step at a time.</p></div>
+<div class="two-col">
+<section class="panel form-panel"><div class="eyebrow">ADD TO YOUR PLAN</div><h2>Create a task</h2>
+<form method="post" class="task-form">
+<label>Task title<input name="title" placeholder="e.g. Complete Python assignment" required maxlength="160"></label>
+<label>Subject / category<input name="subject" placeholder="e.g. Programming"></label>
+<div class="form-row"><label>Due date<input type="date" name="due_date" required value="{{ today.isoformat() }}"></label><label>Due time<input type="time" name="due_time" value="23:59"></label></div>
+<div class="form-row"><label>Estimated minutes<input type="number" name="duration" min="5" value="60"></label><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label></div>
+<button class="button button-gold" type="submit">＋ Save task</button>
+</form></section>
+<section class="panel"><div class="section-head"><div><div class="eyebrow">YOUR RESPONSIBILITIES</div><h2>Task list</h2></div></div>
+<div class="filter-tabs">{% for s in ['All','To do','In progress','Done'] %}<a class="{{ 'selected' if status_filter == s else '' }}" href="{{ url_for('tasks', status=s) }}">{{ s }}</a>{% endfor %}</div>
+{% if tasks %}<div class="task-list">{% for task in tasks %}<div class="task-row task-row-wrap"><div class="task-main"><b>{{ task.title }}</b><small>{{ task.subject or 'Personal' }} · {{ task.due_date.strftime('%d %b %Y') }} · {{ task.duration }} min</small><div class="task-actions"><form method="post" action="{{ url_for('update_status', task_id=task.id) }}"><select name="status" onchange="this.form.submit()"><option {{ 'selected' if task.status == 'To do' else '' }}>To do</option><option {{ 'selected' if task.status == 'In progress' else '' }}>In progress</option><option {{ 'selected' if task.status == 'Done' else '' }}>Done</option></select></form><form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')"><button class="delete-btn" type="submit">Delete</button></form></div></div><span class="priority {{ task.priority|lower }}">{{ task.priority }}</span></div>{% endfor %}</div>{% else %}<div class="empty"><div>✓</div><b>No tasks in this view.</b><p>Add a task or choose another filter.</p></div>{% endif %}
+</section></div>{% endblock %}
